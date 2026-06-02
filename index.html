@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Kalori Malaysia</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e14;
+  --card: #111720;
+  --card2: #1a2233;
+  --card3: #1f2a3c;
+  --accent: #00e5a0;
+  --accent2: #4d9fff;
+  --accent3: #ff6b6b;
+  --gold: #ffd166;
+  --text: #e8f0fe;
+  --muted: #7a8fa6;
+  --border: #243047;
+  --green: #00e5a0;
+  --red: #ff6b6b;
+  --orange: #ff9f43;
+  --blue: #4d9fff;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+
+/* HEADER */
+header {
+  background: linear-gradient(160deg, #0d1f35 0%, #0a0e14 60%);
+  padding: 20px 16px 14px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+header::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 150px; height: 150px;
+  background: radial-gradient(circle, rgba(0,229,160,0.12) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.header-top { display: flex; align-items: center; justify-content: space-between; }
+header h1 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.4rem;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.today-date { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-item {
+  flex: 1;
+  padding: 10px 4px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.nav-item .nav-icon { font-size: 1.3rem; display: block; }
+.nav-item .nav-label { font-size: 0.6rem; color: var(--muted); margin-top: 2px; font-weight: 500; letter-spacing: 0.3px; }
+.nav-item.active .nav-label { color: var(--accent); }
+.nav-item.active .nav-icon { filter: drop-shadow(0 0 6px var(--accent)); }
+
+/* PAGES */
+.page { display: none; padding: 14px; animation: fadeUp 0.3s ease; }
+.page.active { display: block; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+/* SECTION TITLE */
+.sec-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin: 16px 0 8px;
+}
+.sec-title:first-child { margin-top: 0; }
+
+/* CARDS */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+/* SUMMARY STRIP */
+.summary-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.strip-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 10px;
+  text-align: center;
+}
+.strip-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.strip-label { font-size: 0.62rem; color: var(--muted); margin-top: 3px; }
+
+/* PROGRESS RING */
+.ring-wrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 4px 0;
+}
+.ring-svg { flex-shrink: 0; }
+.ring-info { flex: 1; }
+.ring-cal {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+}
+.ring-label { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+.ring-remain { font-size: 0.8rem; color: var(--text); margin-top: 6px; }
+.ring-remain span { color: var(--gold); font-weight: 600; }
+
+/* FORM FIELDS */
+.field {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.field label { font-size: 0.82rem; color: var(--muted); }
+.field input[type="number"] {
+  background: var(--card3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  padding: 5px 10px;
+  width: 95px;
+  text-align: right;
+}
+.field input:focus { outline: none; border-color: var(--accent2); }
+.unit { color: var(--muted); font-size: 0.78rem; margin-left: 4px; }
+
+.gender-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.gender-btn {
+  flex: 1; padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card2);
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  cursor: pointer; text-align: center;
+  transition: all 0.2s;
+}
+.gender-btn.active { border-color: var(--accent2); color: var(--accent2); background: rgba(77,159,255,0.1); }
+
+.activity-list { display: flex; flex-direction: column; gap: 6px; }
+.act-item {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 12px; cursor: pointer; transition: all 0.2s;
+}
+.act-item.active { border-color: var(--accent); background: rgba(0,229,160,0.07); }
+.rdot {
+  width: 15px; height: 15px; border-radius: 50%;
+  border: 2px solid var(--border); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.act-item.active .rdot { border-color: var(--accent); background: var(--accent); }
+.act-item.active .rdot::after { content:''; width:5px; height:5px; border-radius:50%; background: var(--bg); }
+.act-text { font-size: 0.8rem; color: var(--text); line-height: 1.3; }
+.act-item.active .act-text { color: var(--accent); }
+
+.btn-primary {
+  width: 100%; background: linear-gradient(90deg, var(--accent), #00c882);
+  color: #0a0e14; border: none; border-radius: 12px;
+  padding: 14px; font-family: 'Syne', sans-serif;
+  font-size: 0.95rem; font-weight: 700; cursor: pointer;
+  margin-top: 14px; letter-spacing: 0.5px; transition: all 0.2s;
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,229,160,0.3); }
+
+.result-box {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px; margin-top: 12px;
+  display: none;
+}
+.result-box.show { display: block; animation: fadeUp 0.4s ease; }
+.result-main { text-align:center; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+.result-num { font-family:'Syne',sans-serif; font-size:2.8rem; font-weight:800; color:var(--accent); line-height:1; }
+.result-sub { font-size:0.75rem; color:var(--muted); margin-top:4px; }
+.goal-row {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:8px 10px; border-radius:8px; background:var(--card3); margin-bottom:6px;
+}
+.goal-label { font-size:0.78rem; color:var(--muted); }
+.goal-val { font-family:'Syne',sans-serif; font-weight:700; font-size:0.9rem; }
+
+/* FOOD DIARY */
+.meal-block { margin-bottom: 14px; }
+.meal-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 8px;
+}
+.meal-title {
+  font-family: 'Syne', sans-serif; font-size: 0.78rem; font-weight: 700;
+  color: var(--accent2); letter-spacing: 0.5px;
+}
+.meal-total { font-size: 0.75rem; color: var(--muted); }
+.add-food-btn {
+  background: var(--card2); border: 1px dashed var(--border);
+  border-radius: 8px; padding: 10px; width: 100%; color: var(--muted);
+  font-family: 'DM Sans', sans-serif; font-size: 0.8rem; cursor: pointer;
+  transition: all 0.2s; text-align: center;
+}
+.add-food-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+.food-entry {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; margin-bottom: 5px;
+}
+.food-entry-name { font-size: 0.82rem; color: var(--text); flex: 1; }
+.food-entry-cal { font-size: 0.82rem; color: var(--accent); font-weight: 600; margin-right: 8px; }
+.del-btn {
+  background: none; border: none; color: var(--red);
+  cursor: pointer; font-size: 0.9rem; padding: 0 2px;
+}
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  z-index: 200; display: none; align-items: flex-end;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--card); border-top: 1px solid var(--border);
+  border-radius: 20px 20px 0 0; padding: 20px 16px 30px;
+  width: 100%; max-height: 80vh; overflow-y: auto;
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-title {
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+  margin-bottom: 14px; color: var(--text);
+}
+.modal-search {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 14px; color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 0.9rem; width: 100%;
+  margin-bottom: 12px;
+}
+.modal-search:focus { outline: none; border-color: var(--accent2); }
+.modal-search::placeholder { color: var(--muted); }
+.food-option {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 12px; border-radius: 8px; background: var(--card2);
+  margin-bottom: 6px; cursor: pointer; transition: all 0.2s;
+  border: 1px solid transparent;
+}
+.food-option:hover { border-color: var(--accent2); }
+.food-option-name { font-size: 0.85rem; color: var(--text); }
+.food-option-cal { font-size: 0.82rem; color: var(--accent); font-weight: 600; }
+.food-option-size { font-size: 0.72rem; color: var(--muted); }
+.close-modal {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px; width: 100%; color: var(--muted);
+  font-family: 'DM Sans', sans-serif; font-size: 0.85rem; cursor: pointer;
+  margin-top: 10px;
+}
+
+/* CHART */
+.chart-wrap {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px; margin-bottom: 12px;
+}
+.chart-title {
+  font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700;
+  margin-bottom: 12px; color: var(--text);
+}
+canvas { display: block; width: 100%; }
+
+.weight-form {
+  display: flex; gap: 8px; margin-bottom: 12px; align-items: center;
+}
+.weight-form input {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+  padding: 8px 12px; flex: 1;
+}
+.weight-form input:focus { outline: none; border-color: var(--accent); }
+.weight-form button {
+  background: var(--accent); color: #0a0e14;
+  border: none; border-radius: 8px; padding: 8px 16px;
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem;
+  cursor: pointer;
+}
+.weight-history {
+  display: flex; flex-direction: column; gap: 5px; max-height: 200px; overflow-y: auto;
+}
+.weight-entry {
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--card2); border-radius: 8px; padding: 8px 12px;
+  font-size: 0.82rem;
+}
+.weight-entry .w-date { color: var(--muted); }
+.weight-entry .w-val { color: var(--accent); font-weight: 600; font-family: 'Syne', sans-serif; }
+.weight-entry .w-diff { font-size: 0.72rem; }
+
+/* WATER TRACKER */
+.water-target-row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 14px;
+}
+.water-big {
+  font-family: 'Syne', sans-serif; font-size: 3rem; font-weight: 800;
+  color: var(--accent2); line-height: 1; text-align: center;
+}
+.water-sub { font-size: 0.75rem; color: var(--muted); text-align: center; margin-top: 4px; }
+.water-bar-wrap {
+  background: var(--card2); border-radius: 50px; height: 14px;
+  overflow: hidden; margin: 14px 0;
+}
+.water-bar {
+  height: 100%; border-radius: 50px;
+  background: linear-gradient(90deg, var(--accent2), #74c0fc);
+  transition: width 0.5s ease;
+}
+.glass-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  margin: 14px 0;
+}
+.glass-btn {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 6px; text-align: center;
+  cursor: pointer; transition: all 0.2s; font-size: 1.4rem;
+}
+.glass-btn.filled { border-color: var(--accent2); background: rgba(77,159,255,0.15); }
+.glass-label { font-size: 0.6rem; color: var(--muted); margin-top: 3px; }
+.water-controls { display: flex; gap: 8px; }
+.water-btn {
+  flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+  font-family: 'DM Sans', sans-serif; font-size: 0.85rem; cursor: pointer; transition: all 0.2s;
+}
+.water-btn.add { background: var(--accent2); color: white; border-color: var(--accent2); font-weight: 600; }
+.water-btn.remove { background: var(--card2); color: var(--muted); }
+
+/* FOOD TABLE */
+.search-bar {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 14px; color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 0.9rem; width: 100%; margin-bottom: 12px;
+}
+.search-bar:focus { outline: none; border-color: var(--accent2); }
+.search-bar::placeholder { color: var(--muted); }
+.cat-tabs {
+  display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px;
+}
+.cat-tabs::-webkit-scrollbar { display: none; }
+.cat-tab {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 5px 12px; font-size: 0.75rem;
+  color: var(--muted); cursor: pointer; white-space: nowrap; transition: all 0.2s;
+}
+.cat-tab.active { border-color: var(--accent); color: var(--accent); background: rgba(0,229,160,0.1); }
+.food-table { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.food-col-header {
+  display: flex; padding: 8px 12px;
+  background: var(--card2); font-size: 0.65rem; color: var(--muted);
+  font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px;
+}
+.food-row-item {
+  display: flex; padding: 9px 12px; border-top: 1px solid var(--border);
+  align-items: center; font-size: 0.82rem;
+}
+.food-row-item:hover { background: var(--card2); }
+.fn { flex: 2; color: var(--text); }
+.fs { flex: 1.2; color: var(--muted); font-size: 0.72rem; }
+.fc { min-width: 50px; text-align: right; color: var(--accent); font-weight: 600; }
+.fk { min-width: 45px; text-align: right; color: var(--muted); font-size: 0.72rem; }
+
+/* CONVERTER */
+.conv-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px; margin-bottom: 12px;
+}
+.conv-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.conv-row input[type="number"] {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text); font-family: 'DM Sans', sans-serif;
+  font-size: 1rem; font-weight: 500; padding: 10px 12px; width: 90px; text-align: center;
+}
+.conv-row input:focus { outline: none; border-color: var(--accent2); }
+select {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text); font-family: 'DM Sans', sans-serif;
+  font-size: 0.88rem; padding: 10px 12px; flex: 1; cursor: pointer;
+}
+select:focus { outline: none; border-color: var(--accent2); }
+.equals { color: var(--muted); font-size: 1.2rem; text-align: center; padding: 4px 0; }
+.conv-result {
+  font-family: 'Syne', sans-serif; font-size: 2.2rem; font-weight: 800;
+  color: var(--accent); text-align: center; padding: 8px 0;
+}
+.conv-result span { font-size: 0.9rem; color: var(--muted); font-family: 'DM Sans', sans-serif; font-weight: 400; }
+
+/* MACROS */
+.macro-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.macro-item {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px; text-align: center;
+}
+.macro-val { font-family:'Syne',sans-serif; font-size:1.1rem; font-weight:700; }
+.macro-label { font-size:0.62rem; color:var(--muted); margin-top:2px; }
+.macro-bar-wrap { background:var(--card3); border-radius:4px; height:5px; margin-top:5px; overflow:hidden; }
+.macro-bar { height:100%; border-radius:4px; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--card); border: 1px solid var(--accent);
+  border-radius: 20px; padding: 8px 18px; font-size: 0.82rem; color: var(--accent);
+  opacity: 0; transition: all 0.3s; z-index: 300; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1>🔥 KaloriKu</h1>
+      <div class="today-date" id="today-date"></div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:var(--gold)" id="header-cal">0</div>
+      <div style="font-size:0.65rem;color:var(--muted)">kal hari ini</div>
+    </div>
+  </div>
+</header>
+
+<!-- PAGES -->
+
+<!-- 1. DASHBOARD -->
+<div class="page active" id="pg-dash">
+  <div class="sec-title">Ringkasan Hari Ini</div>
+  
+  <div class="card" style="padding:16px">
+    <div class="ring-wrap">
+      <svg class="ring-svg" width="90" height="90" viewBox="0 0 90 90">
+        <circle cx="45" cy="45" r="38" fill="none" stroke="var(--border)" stroke-width="8"/>
+        <circle id="ring-progress" cx="45" cy="45" r="38" fill="none" stroke="var(--accent)"
+          stroke-width="8" stroke-linecap="round"
+          stroke-dasharray="238.76" stroke-dashoffset="238.76"
+          transform="rotate(-90 45 45)" style="transition:stroke-dashoffset 0.8s ease"/>
+      </svg>
+      <div class="ring-info">
+        <div class="ring-cal" id="dash-consumed">0</div>
+        <div class="ring-label">kalori diambil</div>
+        <div class="ring-remain">Baki: <span id="dash-remain">2000</span> kal</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-strip">
+    <div class="strip-item">
+      <div class="strip-val" style="color:var(--accent2)" id="dash-water">0</div>
+      <div class="strip-label">gelas air</div>
+    </div>
+    <div class="strip-item">
+      <div class="strip-val" style="color:var(--gold)" id="dash-target">2000</div>
+      <div class="strip-label">sasaran kal</div>
+    </div>
+    <div class="strip-item">
+      <div class="strip-val" style="color:var(--orange)" id="dash-bmi">—</div>
+      <div class="strip-label">BMI</div>
+    </div>
+  </div>
+
+  <div class="sec-title">Makro Hari Ini</div>
+  <div class="macro-row">
+    <div class="macro-item">
+      <div class="macro-val" style="color:#ff9f43" id="m-carb">0g</div>
+      <div class="macro-label">Karbohidrat</div>
+      <div class="macro-bar-wrap"><div class="macro-bar" id="mb-carb" style="background:#ff9f43;width:0%"></div></div>
+    </div>
+    <div class="macro-item">
+      <div class="macro-val" style="color:#ff6b6b" id="m-prot">0g</div>
+      <div class="macro-label">Protein</div>
+      <div class="macro-bar-wrap"><div class="macro-bar" id="mb-prot" style="background:#ff6b6b;width:0%"></div></div>
+    </div>
+    <div class="macro-item">
+      <div class="macro-val" style="color:#ffd166" id="m-fat">0g</div>
+      <div class="macro-label">Lemak</div>
+      <div class="macro-bar-wrap"><div class="macro-bar" id="mb-fat" style="background:#ffd166;width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="sec-title">Log Makanan Cepat</div>
+  <div id="dash-log" style="margin-bottom:8px"></div>
+  <button class="add-food-btn" onclick="openModal('Sarapan')">+ Tambah Makanan</button>
+</div>
+
+<!-- 2. FOOD DIARY -->
+<div class="page" id="pg-diary">
+  <div class="sec-title">Diari Makanan Harian</div>
+  
+  <div id="diary-meals"></div>
+</div>
+
+<!-- 3. CALCULATOR -->
+<div class="page" id="pg-calc">
+  <div class="sec-title">Maklumat Badan</div>
+  <div class="field">
+    <label>Umur</label>
+    <div style="display:flex;align-items:center">
+      <input type="number" id="age" value="25" min="15" max="80">
+      <span class="unit">tahun</span>
+    </div>
+  </div>
+  <div class="sec-title">Jantina</div>
+  <div class="gender-row">
+    <div class="gender-btn active" id="btn-male" onclick="setGender('male')">♂ Lelaki</div>
+    <div class="gender-btn" id="btn-female" onclick="setGender('female')">♀ Perempuan</div>
+  </div>
+  <div class="field">
+    <label>Tinggi</label>
+    <div style="display:flex;align-items:center">
+      <input type="number" id="height" value="170" min="100" max="250">
+      <span class="unit">cm</span>
+    </div>
+  </div>
+  <div class="field">
+    <label>Berat</label>
+    <div style="display:flex;align-items:center">
+      <input type="number" id="weight" value="65" min="30" max="300">
+      <span class="unit">kg</span>
+    </div>
+  </div>
+  <div class="sec-title">Tahap Aktiviti</div>
+  <div class="activity-list">
+    <div class="act-item" onclick="setAct(1.2,this)"><div class="rdot"></div><div class="act-text">Tiada senaman (rehat sahaja)</div></div>
+    <div class="act-item" onclick="setAct(1.375,this)"><div class="rdot"></div><div class="act-text">Senaman ringan 1–3 kali/minggu</div></div>
+    <div class="act-item active" onclick="setAct(1.55,this)"><div class="rdot"></div><div class="act-text">Senaman sederhana 4–5 kali/minggu</div></div>
+    <div class="act-item" onclick="setAct(1.725,this)"><div class="rdot"></div><div class="act-text">Senaman harian atau intensif 3–4 kali/minggu</div></div>
+    <div class="act-item" onclick="setAct(1.9,this)"><div class="rdot"></div><div class="act-text">Senaman sangat intensif / kerja fizikal</div></div>
+  </div>
+  <button class="btn-primary" onclick="calculate()">KIRA KALORI SAYA</button>
+  <div class="result-box" id="result-box">
+    <div class="result-main">
+      <div class="result-num" id="res-main">—</div>
+      <div class="result-sub">kalori / hari untuk kekal berat badan</div>
+    </div>
+    <div class="goal-row">
+      <span class="goal-label">🔻 Turun berat (-500 kal)</span>
+      <span class="goal-val" style="color:var(--red)" id="res-lose">—</span>
+    </div>
+    <div class="goal-row">
+      <span class="goal-label">⚖️ Kekal berat</span>
+      <span class="goal-val" style="color:var(--accent)" id="res-maint">—</span>
+    </div>
+    <div class="goal-row">
+      <span class="goal-label">📈 Naik berat (+500 kal)</span>
+      <span class="goal-val" style="color:var(--orange)" id="res-gain">—</span>
+    </div>
+    <div style="margin-top:10px;background:var(--card3);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px">BMR</div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--accent2)" id="res-bmr">—</div>
+      </div>
+      <div>
+        <div style="font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px">BMI</div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--gold)" id="res-bmi">—</div>
+      </div>
+      <div>
+        <div style="font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Status</div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.8rem" id="res-status">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. PROGRESS -->
+<div class="page" id="pg-progress">
+  <div class="sec-title">Rekod Berat Badan</div>
+  <div class="weight-form">
+    <input type="number" id="w-input" placeholder="cth: 65.5" step="0.1">
+    <span class="unit" style="color:var(--muted)">kg</span>
+    <button onclick="addWeight()">+ Rekod</button>
+  </div>
+  <div class="chart-wrap">
+    <div class="chart-title">📊 Graf Berat Badan</div>
+    <canvas id="weight-chart" height="160"></canvas>
+    <div id="no-weight" style="text-align:center;color:var(--muted);font-size:0.82rem;padding:30px 0">Belum ada rekod berat. Tambah rekod pertama anda!</div>
+  </div>
+  <div class="sec-title">Sejarah Rekod</div>
+  <div class="weight-history" id="weight-history"></div>
+
+  <div class="sec-title" style="margin-top:18px">Graf Kalori Mingguan</div>
+  <div class="chart-wrap">
+    <div class="chart-title">🔥 Kalori 7 Hari Lepas</div>
+    <canvas id="cal-chart" height="160"></canvas>
+  </div>
+</div>
+
+<!-- 5. WATER -->
+<div class="page" id="pg-water">
+  <div class="sec-title">Pengira Air Harian</div>
+  <div class="card">
+    <div class="water-big" id="water-display">0 / 8</div>
+    <div class="water-sub">gelas (250ml setiap gelas)</div>
+    <div class="water-bar-wrap">
+      <div class="water-bar" id="water-bar" style="width:0%"></div>
+    </div>
+    <div style="text-align:center;font-size:0.78rem;color:var(--muted);margin-bottom:14px">
+      <span id="water-ml">0</span>ml / <span id="water-target-ml">2000</span>ml
+    </div>
+    <div class="glass-grid" id="glass-grid"></div>
+    <div class="water-controls">
+      <button class="water-btn remove" onclick="removeWater()">− Kurang Segelas</button>
+      <button class="water-btn add" onclick="addWater()">+ Tambah Segelas</button>
+    </div>
+  </div>
+  <div class="card" style="margin-top:0">
+    <div style="font-family:'Syne',sans-serif;font-size:0.82rem;font-weight:700;margin-bottom:10px">💡 Sasaran Air Anda</div>
+    <div class="field">
+      <label>Gelas Sasaran / Hari</label>
+      <input type="number" id="water-target-input" value="8" min="4" max="20" onchange="updateWaterTarget()" style="width:70px;background:var(--card3);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:5px 8px;font-size:0.9rem;text-align:center">
+    </div>
+    <div style="font-size:0.75rem;color:var(--muted);margin-top:6px">
+      ✅ Minum air yang cukup membantu metabolisme, kurangkan rasa lapar, dan tingkatkan tenaga!
+    </div>
+  </div>
+</div>
+
+<!-- 6. FOOD TABLE -->
+<div class="page" id="pg-food">
+  <input class="search-bar" type="text" placeholder="🔍 Cari makanan..." oninput="filterFood(this.value)">
+  <div class="cat-tabs" id="cat-tabs"></div>
+  <div class="food-table">
+    <div class="food-col-header">
+      <span class="fn">Makanan</span>
+      <span class="fs">Saiz</span>
+      <span class="fc">Kal</span>
+      <span class="fk">kJ</span>
+    </div>
+    <div id="food-rows"></div>
+  </div>
+</div>
+
+<!-- MODAL: Add Food -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-title">➕ Tambah Makanan — <span id="modal-meal-name"></span></div>
+    <input class="modal-search" type="text" placeholder="🔍 Cari makanan..." oninput="filterModal(this.value)" id="modal-search">
+    <div id="modal-list"></div>
+    <button class="close-modal" onclick="closeModal()">Tutup</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="nav('dash')"><span class="nav-icon">🏠</span><span class="nav-label">Utama</span></div>
+  <div class="nav-item" onclick="nav('diary')"><span class="nav-icon">📓</span><span class="nav-label">Diari</span></div>
+  <div class="nav-item" onclick="nav('calc')"><span class="nav-icon">🧮</span><span class="nav-label">Kalkulator</span></div>
+  <div class="nav-item" onclick="nav('progress')"><span class="nav-icon">📊</span><span class="nav-label">Kemajuan</span></div>
+  <div class="nav-item" onclick="nav('water')"><span class="nav-icon">💧</span><span class="nav-label">Air</span></div>
+  <div class="nav-item" onclick="nav('food')"><span class="nav-icon">🥗</span><span class="nav-label">Makanan</span></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ DATA ============
+const allFoods = {
+  'Buah-buahan': [
+    {n:'Epal',s:'1 (4 oz.)',c:59,k:247,carb:15,prot:0.3,fat:0.2},
+    {n:'Pisang',s:'1 (6 oz.)',c:151,k:632,carb:38,prot:1.8,fat:0.6},
+    {n:'Anggur',s:'1 cawan',c:100,k:419,carb:27,prot:1,fat:0.2},
+    {n:'Oren',s:'1 (4 oz.)',c:53,k:222,carb:13,prot:1,fat:0.1},
+    {n:'Tembikai',s:'1 cawan',c:50,k:209,carb:12,prot:1,fat:0.2},
+    {n:'Durian',s:'1 ulas (50g)',c:60,k:251,carb:16,prot:0.9,fat:2.1},
+    {n:'Mangga',s:'1 cawan',c:107,k:448,carb:28,prot:0.8,fat:0.4},
+    {n:'Betik',s:'1 cawan',c:55,k:230,carb:14,prot:0.6,fat:0.2},
+    {n:'Rambutan',s:'5 biji',c:38,k:159,carb:9,prot:0.4,fat:0.1},
+  ],
+  'Sayur-sayuran': [
+    {n:'Bayam',s:'1 cawan',c:7,k:29,carb:1,prot:0.9,fat:0.1},
+    {n:'Kangkung',s:'1 cawan',c:19,k:80,carb:3,prot:2.6,fat:0.4},
+    {n:'Brokoli',s:'1 cawan',c:45,k:188,carb:9,prot:3.7,fat:0.5},
+    {n:'Lobak merah',s:'1 cawan',c:50,k:209,carb:12,prot:1.1,fat:0.3},
+    {n:'Timun',s:'4 oz.',c:17,k:71,carb:3,prot:0.7,fat:0.1},
+    {n:'Tomato',s:'1 cawan',c:22,k:92,carb:5,prot:1.1,fat:0.2},
+    {n:'Terung',s:'1 cawan',c:35,k:147,carb:8,prot:0.8,fat:0.2},
+    {n:'Kacang panjang',s:'1 cawan',c:44,k:184,carb:10,prot:2.6,fat:0.4},
+  ],
+  'Protein': [
+    {n:'Ayam masak',s:'2 oz.',c:136,k:569,carb:0,prot:17,fat:7},
+    {n:'Daging lembu',s:'2 oz.',c:142,k:595,carb:0,prot:14,fat:9},
+    {n:'Ikan masak',s:'2 oz.',c:110,k:460,carb:0,prot:15,fat:5},
+    {n:'Udang masak',s:'2 oz.',c:56,k:234,carb:0,prot:12,fat:1},
+    {n:'Tauhu',s:'4 oz.',c:86,k:360,carb:2,prot:9,fat:5},
+    {n:'Telur',s:'1 biji besar',c:78,k:327,carb:0.6,prot:6.3,fat:5.3},
+    {n:'Tempe',s:'100g',c:195,k:816,carb:17,prot:19,fat:8},
+  ],
+  'Makanan Malaysia 🇲🇾': [
+    {n:'Nasi lemak',s:'1 bungkus',c:644,k:2694,carb:80,prot:20,fat:28},
+    {n:'Roti canai',s:'1 keping',c:301,k:1260,carb:46,prot:8,fat:10},
+    {n:'Mee goreng',s:'1 pinggan',c:540,k:2260,carb:75,prot:20,fat:18},
+    {n:'Nasi goreng',s:'1 pinggan',c:506,k:2117,carb:72,prot:16,fat:18},
+    {n:'Char koay teow',s:'1 pinggan',c:744,k:3113,carb:85,prot:28,fat:35},
+    {n:'Laksa',s:'1 mangkuk',c:391,k:1636,carb:48,prot:18,fat:15},
+    {n:'Bihun sup',s:'1 mangkuk',c:289,k:1209,carb:42,prot:15,fat:7},
+    {n:'Satay (10 cucuk)',s:'10 cucuk',c:330,k:1381,carb:20,prot:30,fat:12},
+    {n:'Teh tarik',s:'1 gelas',c:106,k:443,carb:16,prot:4,fat:3},
+    {n:'Milo ais',s:'1 gelas',c:120,k:502,carb:24,prot:3,fat:2},
+    {n:'Kuih bahulu',s:'3 biji',c:158,k:661,carb:32,prot:4,fat:2},
+    {n:'Karipap',s:'1 biji',c:165,k:690,carb:22,prot:5,fat:7},
+    {n:'Pisang goreng',s:'2 biji',c:246,k:1030,carb:36,prot:2,fat:11},
+    {n:'Rendang daging',s:'100g',c:215,k:900,carb:8,prot:18,fat:13},
+    {n:'Sambal udang',s:'100g',c:165,k:690,carb:8,prot:14,fat:9},
+    {n:'Bubur nasi',s:'1 mangkuk',c:173,k:724,carb:36,prot:4,fat:1},
+    {n:'Lontong',s:'1 pinggan',c:438,k:1833,carb:65,prot:14,fat:14},
+    {n:'Rojak buah',s:'1 pinggan',c:180,k:753,carb:42,prot:3,fat:1},
+  ],
+  'Makanan Biasa': [
+    {n:'Nasi putih',s:'1 cawan masak',c:206,k:862,carb:45,prot:4.3,fat:0.4},
+    {n:'Roti putih',s:'1 keping',c:75,k:314,carb:14,prot:2.5,fat:0.9},
+    {n:'Cheeseburger',s:'1 sandwic',c:285,k:1193,carb:28,prot:17,fat:12},
+    {n:'Pizza',s:'1 keping',c:272,k:1138,carb:34,prot:11,fat:10},
+    {n:'Mentega',s:'1 sudu besar',c:102,k:427,carb:0,prot:0.1,fat:11.5},
+    {n:'Coklat gelap',s:'1 oz.',c:155,k:649,carb:17,prot:2,fat:9},
+    {n:'Susu (penuh)',s:'1 cawan',c:149,k:623,carb:12,prot:8,fat:8},
+    {n:'Yogurt',s:'1 cawan',c:149,k:623,carb:17,prot:8.5,fat:3.6},
+  ]
+};
+
+// ============ STATE ============
+let gender = 'male';
+let actFactor = 1.55;
+let waterCount = 0;
+let waterTarget = 8;
+let weightHistory = JSON.parse(localStorage.getItem('kk_weight') || '[]');
+let meals = JSON.parse(localStorage.getItem('kk_meals') || JSON.stringify({
+  'Sarapan': [], 'Makan Tengahari': [], 'Makan Malam': [], 'Snek': []
+}));
+let calorieTarget = 2000;
+let currentModalMeal = '';
+let currentFoodCat = 'Semua';
+
+// ============ INIT ============
+function init() {
+  const d = new Date();
+  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  document.getElementById('today-date').textContent = d.toLocaleDateString('ms-MY', opts);
+  renderDash();
+  renderDiary();
+  renderFoodTable('');
+  renderCatTabs();
+  renderGlasses();
+  renderWeightHistory();
+  drawCalChart();
+}
+
+// ============ NAVIGATION ============
+function nav(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('pg-' + id).classList.add('active');
+  const navItems = document.querySelectorAll('.nav-item');
+  const map = ['dash','diary','calc','progress','water','food'];
+  navItems[map.indexOf(id)].classList.add('active');
+  if (id === 'progress') { drawWeightChart(); drawCalChart(); }
+}
+
+// ============ DASHBOARD ============
+function getTotalCal() {
+  let total = 0;
+  Object.values(meals).forEach(arr => arr.forEach(f => total += f.c));
+  return total;
+}
+function getTotalMacros() {
+  let carb=0,prot=0,fat=0;
+  Object.values(meals).forEach(arr => arr.forEach(f => { carb+=f.carb||0; prot+=f.prot||0; fat+=f.fat||0; }));
+  return {carb,prot,fat};
+}
+
+function renderDash() {
+  const consumed = getTotalCal();
+  const remain = Math.max(0, calorieTarget - consumed);
+  const pct = Math.min(consumed / calorieTarget, 1);
+  const circ = 238.76;
+
+  document.getElementById('dash-consumed').textContent = consumed;
+  document.getElementById('dash-remain').textContent = remain;
+  document.getElementById('header-cal').textContent = consumed;
+  document.getElementById('ring-progress').style.strokeDashoffset = circ - (circ * pct);
+  document.getElementById('ring-progress').style.stroke = consumed > calorieTarget ? 'var(--red)' : 'var(--accent)';
+  document.getElementById('dash-water').textContent = waterCount;
+  document.getElementById('dash-target').textContent = calorieTarget;
+
+  const m = getTotalMacros();
+  document.getElementById('m-carb').textContent = Math.round(m.carb)+'g';
+  document.getElementById('m-prot').textContent = Math.round(m.prot)+'g';
+  document.getElementById('m-fat').textContent = Math.round(m.fat)+'g';
+  document.getElementById('mb-carb').style.width = Math.min(100, m.carb/300*100)+'%';
+  document.getElementById('mb-prot').style.width = Math.min(100, m.prot/150*100)+'%';
+  document.getElementById('mb-fat').style.width = Math.min(100, m.fat/80*100)+'%';
+
+  // Dash log — last 5 items
+  const log = document.getElementById('dash-log');
+  let all = [];
+  Object.entries(meals).forEach(([meal, arr]) => arr.forEach(f => all.push({...f, meal})));
+  log.innerHTML = all.slice(-4).map(f => `
+    <div class="food-entry">
+      <span class="food-entry-name">${f.n} <span style="font-size:0.7rem;color:var(--muted)">(${f.meal})</span></span>
+      <span class="food-entry-cal">${f.c} kal</span>
+    </div>
+  `).join('') || '<div style="color:var(--muted);font-size:0.8rem;text-align:center;padding:10px 0">Belum ada rekod makanan hari ini.</div>';
+}
+
+// ============ DIARY ============
+function renderDiary() {
+  const container = document.getElementById('diary-meals');
+  let html = '';
+  Object.entries(meals).forEach(([meal, arr]) => {
+    const total = arr.reduce((s,f) => s+f.c, 0);
+    html += `<div class="meal-block">
+      <div class="meal-header">
+        <div class="meal-title">${getMealIcon(meal)} ${meal}</div>
+        <div class="meal-total">${total} kal</div>
+      </div>
+      ${arr.map((f,i) => `
+        <div class="food-entry">
+          <span class="food-entry-name">${f.n} <span style="font-size:0.7rem;color:var(--muted)">(${f.s})</span></span>
+          <span class="food-entry-cal">${f.c} kal</span>
+          <button class="del-btn" onclick="removeFoodEntry('${meal}',${i})">✕</button>
+        </div>`).join('')}
+      <button class="add-food-btn" onclick="openModal('${meal}')">+ Tambah ke ${meal}</button>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+function getMealIcon(m) {
+  const icons = {'Sarapan':'🌅','Makan Tengahari':'☀️','Makan Malam':'🌙','Snek':'🍎'};
+  return icons[m] || '🍽️';
+}
+
+function removeFoodEntry(meal, idx) {
+  meals[meal].splice(idx, 1);
+  saveMeals();
+  renderDiary();
+  renderDash();
+  showToast('Makanan dipadam');
+}
+
+function saveMeals() {
+  localStorage.setItem('kk_meals', JSON.stringify(meals));
+  // Save today's calories
+  const today = new Date().toISOString().slice(0,10);
+  let calLog = JSON.parse(localStorage.getItem('kk_callog') || '{}');
+  calLog[today] = getTotalCal();
+  localStorage.setItem('kk_callog', JSON.stringify(calLog));
+}
+
+// ============ MODAL ============
+function openModal(meal) {
+  currentModalMeal = meal;
+  document.getElementById('modal-meal-name').textContent = meal;
+  document.getElementById('modal-search').value = '';
+  renderModalList('');
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function closeModalOutside(e) { if (e.target.id === 'modal') closeModal(); }
+
+function renderModalList(filter) {
+  const list = document.getElementById('modal-list');
+  let html = '';
+  Object.entries(allFoods).forEach(([cat, items]) => {
+    const filtered = items.filter(f => f.n.toLowerCase().includes(filter.toLowerCase()));
+    if (!filtered.length) return;
+    html += `<div style="font-size:0.65rem;color:var(--accent2);letter-spacing:1.5px;text-transform:uppercase;padding:8px 4px 4px;font-weight:700">${cat}</div>`;
+    filtered.forEach(f => {
+      html += `<div class="food-option" onclick="addFoodEntry(${JSON.stringify(f).replace(/"/g,"'")})">
+        <div><div class="food-option-name">${f.n}</div><div class="food-option-size">${f.s}</div></div>
+        <div class="food-option-cal">${f.c} kal</div>
+      </div>`;
+    });
+  });
+  list.innerHTML = html || '<div style="color:var(--muted);text-align:center;padding:20px;font-size:0.82rem">Tiada makanan dijumpai</div>';
+}
+
+function filterModal(val) { renderModalList(val); }
+
+function addFoodEntry(foodStr) {
+  const f = typeof foodStr === 'string' ? JSON.parse(foodStr.replace(/'/g,'"')) : foodStr;
+  meals[currentModalMeal].push(f);
+  saveMeals();
+  renderDiary();
+  renderDash();
+  closeModal();
+  showToast(`${f.n} ditambah ke ${currentModalMeal}!`);
+}
+
+// ============ CALCULATOR ============
+function setGender(g) {
+  gender = g;
+  document.getElementById('btn-male').classList.toggle('active', g==='male');
+  document.getElementById('btn-female').classList.toggle('active', g==='female');
+}
+function setAct(f, el) {
+  actFactor = f;
+  document.querySelectorAll('.act-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+function calculate() {
+  const age = parseFloat(document.getElementById('age').value);
+  const h = parseFloat(document.getElementById('height').value);
+  const w = parseFloat(document.getElementById('weight').value);
+  let bmr = gender==='male'
+    ? 10*w + 6.25*h - 5*age + 5
+    : 10*w + 6.25*h - 5*age - 161;
+  const tdee = Math.round(bmr * actFactor);
+  const bmi = (w / ((h/100)**2)).toFixed(1);
+  let status = bmi < 18.5 ? '⚠️ Kurus' : bmi < 25 ? '✅ Normal' : bmi < 30 ? '⚠️ Lebih Berat' : '🔴 Obes';
+
+  calorieTarget = tdee;
+  document.getElementById('res-main').textContent = tdee.toLocaleString();
+  document.getElementById('res-lose').textContent = (tdee-500).toLocaleString()+' kal';
+  document.getElementById('res-maint').textContent = tdee.toLocaleString()+' kal';
+  document.getElementById('res-gain').textContent = (tdee+500).toLocaleString()+' kal';
+  document.getElementById('res-bmr').textContent = Math.round(bmr).toLocaleString()+' kal';
+  document.getElementById('res-bmi').textContent = bmi;
+  document.getElementById('res-status').textContent = status;
+  document.getElementById('dash-target').textContent = tdee;
+  document.getElementById('dash-bmi').textContent = bmi;
+
+  const box = document.getElementById('result-box');
+  box.classList.add('show');
+  box.scrollIntoView({behavior:'smooth', block:'nearest'});
+  renderDash();
+  showToast('Kalori dikira berjaya!');
+}
+
+// ============ PROGRESS ============
+function addWeight() {
+  const val = parseFloat(document.getElementById('w-input').value);
+  if (isNaN(val) || val < 20 || val > 300) { showToast('Sila masukkan berat yang betul'); return; }
+  const today = new Date().toISOString().slice(0,10);
+  weightHistory.push({date: today, w: val});
+  localStorage.setItem('kk_weight', JSON.stringify(weightHistory));
+  document.getElementById('w-input').value = '';
+  renderWeightHistory();
+  drawWeightChart();
+  showToast(`Berat ${val}kg direkodkan!`);
+}
+
+function renderWeightHistory() {
+  const container = document.getElementById('weight-history');
+  if (!weightHistory.length) {
+    container.innerHTML = '<div style="color:var(--muted);font-size:0.8rem;text-align:center;padding:10px">Belum ada rekod.</div>';
+    return;
+  }
+  const rev = [...weightHistory].reverse().slice(0,10);
+  container.innerHTML = rev.map((e,i) => {
+    const prev = rev[i+1];
+    let diff = '';
+    if (prev) {
+      const d = (e.w - prev.w).toFixed(1);
+      diff = `<span class="w-diff" style="color:${d>0?'var(--red)':'var(--accent)'}">${d>0?'+':''}${d}kg</span>`;
+    }
+    return `<div class="weight-entry">
+      <span class="w-date">${e.date}</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        ${diff}
+        <span class="w-val">${e.w} kg</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function drawWeightChart() {
+  const canvas = document.getElementById('weight-chart');
+  const ctx = canvas.getContext('2d');
+  const data = weightHistory.slice(-14);
+  if (!data.length) { document.getElementById('no-weight').style.display = 'block'; return; }
+  document.getElementById('no-weight').style.display = 'none';
+
+  const W = canvas.offsetWidth || 300;
+  canvas.width = W; canvas.height = 160;
+  ctx.clearRect(0,0,W,160);
+
+  const vals = data.map(d=>d.w);
+  const min = Math.min(...vals) - 1;
+  const max = Math.max(...vals) + 1;
+  const pad = {l:30,r:10,t:10,b:25};
+
+  ctx.strokeStyle = '#243047'; ctx.lineWidth = 1;
+  for (let i=0;i<=4;i++) {
+    const y = pad.t + (160-pad.t-pad.b)/4*i;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
+    const v = (max - (max-min)/4*i).toFixed(1);
+    ctx.fillStyle='#7a8fa6'; ctx.font='10px DM Sans'; ctx.textAlign='right';
+    ctx.fillText(v, pad.l-2, y+4);
+  }
+
+  const xStep = (W-pad.l-pad.r) / (data.length-1||1);
+  const getY = v => pad.t + (max-v)/(max-min) * (160-pad.t-pad.b);
+
+  // gradient fill
+  const grad = ctx.createLinearGradient(0,0,0,160);
+  grad.addColorStop(0,'rgba(0,229,160,0.3)');
+  grad.addColorStop(1,'rgba(0,229,160,0)');
+  ctx.beginPath();
+  ctx.moveTo(pad.l, getY(data[0].w));
+  data.forEach((d,i) => ctx.lineTo(pad.l+i*xStep, getY(d.w)));
+  ctx.lineTo(pad.l+(data.length-1)*xStep, 160-pad.b);
+  ctx.lineTo(pad.l, 160-pad.b);
+  ctx.closePath();
+  ctx.fillStyle=grad; ctx.fill();
+
+  // line
+  ctx.beginPath(); ctx.strokeStyle='#00e5a0'; ctx.lineWidth=2.5;
+  ctx.lineJoin='round'; ctx.lineCap='round';
+  data.forEach((d,i) => i===0 ? ctx.moveTo(pad.l,getY(d.w)) : ctx.lineTo(pad.l+i*xStep,getY(d.w)));
+  ctx.stroke();
+
+  // dots
+  data.forEach((d,i) => {
+    ctx.beginPath();
+    ctx.arc(pad.l+i*xStep, getY(d.w), 3.5, 0, Math.PI*2);
+    ctx.fillStyle='#00e5a0'; ctx.fill();
+  });
+
+  // x labels
+  ctx.fillStyle='#7a8fa6'; ctx.font='9px DM Sans'; ctx.textAlign='center';
+  data.forEach((d,i) => {
+    if (i % Math.ceil(data.length/5) === 0 || i === data.length-1) {
+      ctx.fillText(d.date.slice(5), pad.l+i*xStep, 158);
+    }
+  });
+}
+
+function drawCalChart() {
+  const canvas = document.getElementById('cal-chart');
+  const ctx = canvas.getContext('2d');
+  const calLog = JSON.parse(localStorage.getItem('kk_callog') || '{}');
+
+  const days = [];
+  for (let i=6; i>=0; i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const key = d.toISOString().slice(0,10);
+    days.push({date:key, label:d.toLocaleDateString('ms-MY',{weekday:'short'}), val:calLog[key]||0});
+  }
+
+  const W = canvas.offsetWidth || 300;
+  canvas.width = W; canvas.height = 160;
+  ctx.clearRect(0,0,W,160);
+
+  const pad = {l:35,r:10,t:10,b:25};
+  const max = Math.max(...days.map(d=>d.val), calorieTarget, 500);
+  const barW = (W-pad.l-pad.r)/days.length * 0.55;
+  const gap = (W-pad.l-pad.r)/days.length;
+
+  // grid
+  ctx.strokeStyle='#243047'; ctx.lineWidth=1;
+  for (let i=0;i<=4;i++) {
+    const y = pad.t + (160-pad.t-pad.b)/4*i;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
+    ctx.fillStyle='#7a8fa6'; ctx.font='10px DM Sans'; ctx.textAlign='right';
+    ctx.fillText(Math.round(max-(max/4)*i), pad.l-2, y+4);
+  }
+
+  // target line
+  const ty = pad.t + (max-calorieTarget)/max*(160-pad.t-pad.b);
+  ctx.beginPath(); ctx.strokeStyle='rgba(255,209,102,0.5)'; ctx.lineWidth=1;
+  ctx.setLineDash([4,4]); ctx.moveTo(pad.l,ty); ctx.lineTo(W-pad.r,ty); ctx.stroke();
+  ctx.setLineDash([]);
+
+  days.forEach((d,i) => {
+    const x = pad.l + i*gap + gap/2 - barW/2;
+    const bh = (d.val/max)*(160-pad.t-pad.b);
+    const y = 160-pad.b-bh;
+    const isOver = d.val > calorieTarget;
+    ctx.fillStyle = isOver ? 'rgba(255,107,107,0.8)' : 'rgba(0,229,160,0.75)';
+    ctx.beginPath();
+    ctx.roundRect(x, y, barW, bh, [4,4,0,0]);
+    ctx.fill();
+    ctx.fillStyle='#7a8fa6'; ctx.font='9px DM Sans'; ctx.textAlign='center';
+    ctx.fillText(d.label, pad.l+i*gap+gap/2, 158);
+  });
+}
+
+// ============ WATER ============
+function renderGlasses() {
+  const grid = document.getElementById('glass-grid');
+  let html = '';
+  for (let i=0; i<waterTarget; i++) {
+    html += `<div class="glass-btn ${i < waterCount ? 'filled' : ''}" onclick="toggleGlass(${i})">
+      💧<div class="glass-label">${i < waterCount ? 'Penuh' : 'Kosong'}</div>
+    </div>`;
+  }
+  grid.innerHTML = html;
+  const pct = (waterCount/waterTarget)*100;
+  document.getElementById('water-bar').style.width = pct+'%';
+  document.getElementById('water-display').textContent = `${waterCount} / ${waterTarget}`;
+  document.getElementById('water-ml').textContent = waterCount*250;
+  document.getElementById('water-target-ml').textContent = waterTarget*250;
+  document.getElementById('dash-water').textContent = waterCount;
+}
+function toggleGlass(i) {
+  waterCount = i < waterCount ? i : i+1;
+  renderGlasses();
+}
+function addWater() {
+  if (waterCount < waterTarget) { waterCount++; renderGlasses(); showToast('💧 +1 gelas air!'); }
+  else showToast('Tahniah! Sasaran air tercapai! 🎉');
+}
+function removeWater() {
+  if (waterCount > 0) { waterCount--; renderGlasses(); }
+}
+function updateWaterTarget() {
+  waterTarget = parseInt(document.getElementById('water-target-input').value) || 8;
+  renderGlasses();
+}
+
+// ============ FOOD TABLE ============
+function renderCatTabs() {
+  const tabs = document.getElementById('cat-tabs');
+  const cats = ['Semua', ...Object.keys(allFoods)];
+  tabs.innerHTML = cats.map(c =>
+    `<div class="cat-tab ${c===currentFoodCat?'active':''}" onclick="setCat('${c}')">${c}</div>`
+  ).join('');
+}
+function setCat(cat) {
+  currentFoodCat = cat;
+  renderCatTabs();
+  const search = document.querySelector('.search-bar');
+  renderFoodTable(search ? search.value : '');
+}
+function filterFood(val) { renderFoodTable(val); }
+function renderFoodTable(filter) {
+  const container = document.getElementById('food-rows');
+  let html = '';
+  Object.entries(allFoods).forEach(([cat, items]) => {
+    if (currentFoodCat !== 'Semua' && currentFoodCat !== cat) return;
+    const filtered = items.filter(f => f.n.toLowerCase().includes(filter.toLowerCase()));
+    if (!filtered.length) return;
+    html += `<div style="padding:6px 12px;background:var(--card2);font-size:0.65rem;color:var(--accent2);font-weight:700;letter-spacing:1.2px;text-transform:uppercase">${cat}</div>`;
+    filtered.forEach(f => {
+      html += `<div class="food-row-item">
+        <span class="fn">${f.n}</span>
+        <span class="fs">${f.s}</span>
+        <span class="fc">${f.c}</span>
+        <span class="fk">${f.k}</span>
+      </div>`;
+    });
+  });
+  container.innerHTML = html || '<div style="padding:20px;text-align:center;color:var(--muted);font-size:0.82rem">Tiada makanan dijumpai</div>';
+}
+
+// ============ TOAST ============
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ============ START ============
+init();
+</script>
+</body>
+</html>
